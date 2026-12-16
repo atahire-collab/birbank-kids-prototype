@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Birbank Kids Card Prototype</title>
+<meta name="claude:search" content="Interactive phone-sized prototype of a mobile banking home screen for a kids card. Enter a four-digit access code, then tap around the home page, missions and cards. Light, colourful style with a selectable kids background.">
+<meta name="theme-color" content="#f7f6f6">
+<meta name="robots" content="noindex, nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Birbank">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+  :root { color-scheme: light; }
+  html, body { margin: 0; height: 100%; background: #f7f6f6; font-family: -apple-system, 'SF Pro Text', system-ui, sans-serif; color: #151414; -webkit-font-smoothing: antialiased; overscroll-behavior: none; }
+  body { display: flex; align-items: center; justify-content: center; padding: env(safe-area-inset-top) 16px env(safe-area-inset-bottom); box-sizing: border-box; -webkit-user-select: none; user-select: none; }
+  .lock { width: 100%; max-width: 320px; display: flex; flex-direction: column; align-items: center; gap: 28px; }
+  .logo { width: 72px; height: 72px; border-radius: 18px; display: block; box-shadow: 0 10px 30px rgba(237,30,64,0.25); }
+  h1 { margin: 0; font-size: 22px; line-height: 28px; font-weight: 700; text-align: center; }
+  .sub { margin: -20px 0 0; font-size: 15px; line-height: 20px; color: rgba(21,20,20,0.55); text-align: center; }
+  .dots { display: flex; gap: 16px; height: 16px; }
+  .dot { width: 14px; height: 14px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px rgba(21,20,20,0.35); transition: background-color 120ms ease, box-shadow 120ms ease, transform 120ms ease; }
+  .dot.on { background: #151414; box-shadow: none; transform: scale(1.05); }
+  .dots.bad { animation: shake 420ms cubic-bezier(.36,.07,.19,.97); }
+  .dots.bad .dot.on { background: #ed1e40; }
+  @keyframes shake { 10%,90%{transform:translateX(-2px)} 20%,80%{transform:translateX(4px)} 30%,50%,70%{transform:translateX(-8px)} 40%,60%{transform:translateX(8px)} }
+  .pad { display: grid; grid-template-columns: repeat(3, 76px); gap: 16px 24px; }
+  .key { width: 76px; height: 76px; border-radius: 50%; border: 0; background: rgba(21,20,20,0.06); color: inherit; font: 500 30px/1 -apple-system, 'SF Pro Display', system-ui, sans-serif; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; transition: background-color 120ms ease, transform 120ms ease; }
+  .key:active { background: rgba(21,20,20,0.16); transform: scale(0.96); }
+  .key:focus-visible { outline: 2px solid #ed1e40; outline-offset: 3px; }
+  .key.ghost { background: transparent; font-size: 16px; font-weight: 500; }
+  .lock.auto .sub, .lock.auto .dots, .lock.auto .pad { display: none; }
+  .status { min-height: 20px; font-size: 14px; line-height: 20px; color: rgba(21,20,20,0.55); text-align: center; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  @media (max-height: 640px) { .lock { gap: 18px; } .key { width: 64px; height: 64px; font-size: 26px; } .pad { grid-template-columns: repeat(3, 64px); gap: 12px 22px; } .logo { width: 56px; height: 56px; } }
+  @media (prefers-reduced-motion: reduce) { .dots.bad { animation: none; } }
+  html.lk-dark { color-scheme: dark; }
+  html.lk-dark, html.lk-dark body { background: #121212; color: rgba(255,255,255,0.92); }
+  html.lk-dark .sub, html.lk-dark .status { color: rgba(255,255,255,0.55); }
+  html.lk-dark .dot { box-shadow: inset 0 0 0 1.5px rgba(255,255,255,0.4); }
+  html.lk-dark .dot.on { background: #fff; box-shadow: none; }
+  html.lk-dark .dots.bad .dot.on { background: #ed1e40; }
+  html.lk-dark .key { background: rgba(255,255,255,0.1); }
+  html.lk-dark .key:active { background: rgba(255,255,255,0.2); }
+  html.lk-dark .key.ghost { background: transparent; }
+</style>
+<script>
+/* lock screen follows the saved theme; 'system' (the default) follows the phone */
+(function () { try {
+  var s = JSON.parse(localStorage.getItem('bb-kids-settings') || '{}'), t = s.themeAuto === 1 ? s.theme : 'system';
+  var mq = window.matchMedia('(prefers-color-scheme: dark)');
+  var set = function () { var d = t === 'dark' || (t !== 'light' && mq.matches); document.documentElement.classList.toggle('lk-dark', d);
+    var m = document.querySelector('meta[name="theme-color"]'); if (m && !document.getElementById('dc-root')) m.setAttribute('content', d ? '#121212' : '#f7f6f6'); };
+  set(); if (mq.addEventListener) mq.addEventListener('change', set);
+} catch (e) {} })();
+</script>
+</head>
+<body>
+<main class="lock" id="lock">
+  <img class="logo" src="icon-192.png" alt="">
+  <h1>Birbank Kids Prototype</h1>
+  <p class="sub">Enter the access code</p>
+  <label class="sr" for="pin">Access code</label>
+  <input class="sr" id="pin" type="password" inputmode="numeric" autocomplete="off" maxlength="4">
+  <div class="dots" id="dots" aria-hidden="true"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+  <div class="pad" id="pad">
+    <button class="key" type="button">1</button><button class="key" type="button">2</button><button class="key" type="button">3</button>
+    <button class="key" type="button">4</button><button class="key" type="button">5</button><button class="key" type="button">6</button>
+    <button class="key" type="button">7</button><button class="key" type="button">8</button><button class="key" type="button">9</button>
+    <span></span><button class="key" type="button">0</button><button class="key ghost" type="button" data-del aria-label="Delete">Delete</button>
+  </div>
+  <div class="status" id="status" role="status" aria-live="polite"></div>
+</main>
+<script>
+(function () {
+  'use strict';
+  var ITER = 250000, PIN_LEN = 4, KEY = 'bb-kids-pin';
+  var pin = '', busy = false;
+  var dots = document.querySelectorAll('.dot'), dotsBox = document.getElementById('dots');
+  var statusEl = document.getElementById('status'), input = document.getElementById('pin');
+
+  // Lock screen follows the language chosen inside the prototype.
+  var L = { az: { sub: 'Giriş kodunu daxil edin', bad: 'Kod yanlışdır — yenidən cəhd edin', open: 'Açılır…', del: 'Sil' },
+            ru: { sub: 'Введите код доступа', bad: 'Неверный код — попробуйте ещё раз', open: 'Открываем…', del: 'Удалить' },
+            en: { sub: 'Enter the access code', bad: 'Wrong code — try again', open: 'Unlocking…', del: 'Delete' } };
+  var lang = 'en'; try { lang = (JSON.parse(localStorage.getItem('bb-kids-settings') || '{}').lang) || 'en'; } catch (_) {}
+  var TX = L[lang] || L.en; document.documentElement.lang = lang;
+  document.querySelector('.sub').textContent = TX.sub; var delBtn = document.querySelector('[data-del]'); delBtn.textContent = TX.del; delBtn.setAttribute('aria-label', TX.del);
+
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
+
+  function paint() { for (var i = 0; i < dots.length; i++) dots[i].classList.toggle('on', i < pin.length); }
+  function press(d) {
+    if (busy) return;
+    if (d === 'del') pin = pin.slice(0, -1); else if (pin.length < PIN_LEN) pin += d;
+    paint();
+    if (pin.length === PIN_LEN) unlock(pin, true);
+  }
+  document.getElementById('pad').addEventListener('click', function (e) {
+    var b = e.target.closest('.key'); if (!b) return;
+    press(b.hasAttribute('data-del') ? 'del' : b.textContent.trim());
+  });
+  document.addEventListener('keydown', function (e) {
+    if (/^[0-9]$/.test(e.key)) press(e.key);
+    else if (e.key === 'Backspace') press('del');
+  });
+
+  function b64ToBytes(s) { var bin = atob(s), u = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u; }
+
+  // raw-deflate decoder for browsers without DecompressionStream('deflate-raw') (iOS before 16.4)
+  function inflateRaw(src) {
+    var out = new Uint8Array(Math.max(1024, src.length * 4)), op = 0, bp = 0, bb = 0, bc = 0;
+    function need(n) { if (op + n > out.length) { var o = new Uint8Array(Math.max(out.length * 2, op + n)); o.set(out); out = o; } }
+    function bit(n) { while (bc < n) { bb |= src[bp++] << bc; bc += 8; } var v = bb & ((1 << n) - 1); bb >>>= n; bc -= n; return v; }
+    function tree(lens, n) { var cnt = new Uint16Array(16), offs = new Uint16Array(16), sym = new Uint16Array(n), i;
+      for (i = 0; i < n; i++) cnt[lens[i]]++; cnt[0] = 0; for (i = 1; i < 16; i++) offs[i] = offs[i - 1] + cnt[i - 1];
+      for (i = 0; i < n; i++) if (lens[i]) sym[offs[lens[i]]++] = i; return { c: cnt, s: sym }; }
+    function dec(t) { var code = 0, first = 0, idx = 0; for (var l = 1; l < 16; l++) { code |= bit(1); var c = t.c[l]; if (code - first < c) return t.s[idx + code - first]; idx += c; first = (first + c) << 1; code <<= 1; } throw new Error('inflate: bad code'); }
+    var LB = [3,4,5,6,7,8,9,10,11,13,15,17,19,23,27,31,35,43,51,59,67,83,99,115,131,163,195,227,258], LE = [0,0,0,0,0,0,0,0,1,1,1,1,2,2,2,2,3,3,3,3,4,4,4,4,5,5,5,5,0];
+    var DB = [1,2,3,4,5,7,9,13,17,25,33,49,65,97,129,193,257,385,513,769,1025,1537,2049,3073,4097,6145,8193,12289,16385,24577], DE = [0,0,0,0,1,1,2,2,3,3,4,4,5,5,6,6,7,7,8,8,9,9,10,10,11,11,12,12,13,13];
+    var fl, fd, i, last;
+    do {
+      last = bit(1); var type = bit(2);
+      if (type === 0) { bb = 0; bc = 0; var len = src[bp] | (src[bp + 1] << 8); bp += 4; need(len); out.set(src.subarray(bp, bp + len), op); op += len; bp += len; continue; }
+      var lt, dt;
+      if (type === 1) {
+        if (!fl) { var l = new Uint8Array(288); for (i = 0; i < 144; i++) l[i] = 8; for (; i < 256; i++) l[i] = 9; for (; i < 280; i++) l[i] = 7; for (; i < 288; i++) l[i] = 8; fl = tree(l, 288); var d = new Uint8Array(30).fill(5); fd = tree(d, 30); }
+        lt = fl; dt = fd;
+      } else if (type === 2) {
+        var hl = bit(5) + 257, hd = bit(5) + 1, hc = bit(4) + 4, ORD = [16,17,18,0,8,7,9,6,10,5,11,4,12,3,13,2,14,1,15], cl = new Uint8Array(19);
+        for (i = 0; i < hc; i++) cl[ORD[i]] = bit(3);
+        var ct = tree(cl, 19), ls = new Uint8Array(hl + hd);
+        for (i = 0; i < hl + hd;) { var sym = dec(ct);
+          if (sym < 16) ls[i++] = sym;
+          else { var prev = 0, rep; if (sym === 16) { prev = ls[i - 1]; rep = 3 + bit(2); } else if (sym === 17) rep = 3 + bit(3); else rep = 11 + bit(7); while (rep--) ls[i++] = prev; } }
+        lt = tree(ls.subarray(0, hl), hl); dt = tree(ls.subarray(hl), hd);
+      } else throw new Error('inflate: bad block');
+      for (;;) { var s = dec(lt);
+        if (s < 256) { need(1); out[op++] = s; }
+        else if (s === 256) break;
+        else { s -= 257; var n = LB[s] + bit(LE[s]), ds = dec(dt), dist = DB[ds] + bit(DE[ds]); need(n); for (var k = 0; k < n; k++, op++) out[op] = out[op - dist]; } }
+    } while (!last);
+    return out.subarray(0, op);
+  }
+  async function decrypt(code) {
+    var buf = new Uint8Array(await (await fetch('bundle.bin', { cache: 'no-cache' })).arrayBuffer());
+    var salt = buf.slice(0, 16), iv = buf.slice(16, 28), ct = buf.slice(28);
+    var base = await crypto.subtle.importKey('raw', new TextEncoder().encode(code), 'PBKDF2', false, ['deriveKey']);
+    var key = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt: salt, iterations: ITER, hash: 'SHA-256' }, base,
+      { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+    var plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: iv }, key, ct);
+    var u = new Uint8Array(plain);
+    // v2 bundle: "BB2" + header length (uint32 LE) + JSON header + raw image bytes (no base64 to decode, ~25% smaller)
+    // v3: the JSON header is deflate-compressed (raw deflate); the images stay as they are
+    if (u[0] === 66 && u[1] === 66 && u[2] === 51) {
+      var zl = new DataView(plain).getUint32(3, true);
+      var zs = u.subarray(7, 7 + zl), txt = null;
+      // v2.81 DecompressionStream('deflate-raw') exists from iOS 16.4 only; older Safari decodes with the inline inflate
+      try { if (typeof DecompressionStream === 'function') txt = await new Response(new Blob([zs]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text(); } catch (_) { txt = null; }
+      if (txt === null) txt = new TextDecoder().decode(inflateRaw(zs));
+      var d3 = JSON.parse(txt);
+      d3.bin = plain; d3.binAt = 7 + zl;
+      return d3;
+    }
+    if (u[0] === 66 && u[1] === 66 && u[2] === 50) {
+      var hl = new DataView(plain).getUint32(3, true);
+      var data = JSON.parse(new TextDecoder().decode(u.subarray(7, 7 + hl)));
+      data.bin = plain; data.binAt = 7 + hl;
+      return data;
+    }
+    return JSON.parse(new TextDecoder().decode(plain));
+  }
+
+  // Head injected into the app document: PWA tags + fit-to-screen layer.
+  var HEAD = [
+    '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">',
+    '<meta name="theme-color" content="#f7f6f6">',
+    '<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">',
+    '<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Birbank">',
+    '<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png">',
+    '<style id="pwa-fit">',
+    'html,body{margin:0;height:100%;overflow:hidden;background:#e7e5ec;overscroll-behavior:none;-webkit-text-size-adjust:100%}',
+    'html.is-phone,html.is-phone body{background:#f7f6f6}',
+    'html.is-app,html.is-app body{height:100vh}',
+    '#dc-root{position:fixed;left:50%;top:var(--appTop,0px);width:var(--appW,390px);height:var(--appH,844px);transform:translateX(-50%) scale(var(--appS,1));transform-origin:50% 0;touch-action:pan-x pan-y}',
+    '.is-desk #dc-root{border-radius:var(--appR,55px);box-shadow:0 30px 90px rgba(30,20,40,.22),0 0 0 10px #151414}',
+    // Phone: the screen is laid out at the real viewport width (responsive), so paddings stay the same on every phone instead of scaling.
+    '.is-phone #dc-root{left:0;top:0;transform:none}.is-phone.is-zoom #dc-root{zoom:var(--appS,1)}',
+    // v3.27 the foldable opened on a real touch device: full screen, no mock bezel or shadow, no mock status bar
+    '.is-fold-dev #dc-root{left:0;top:0;transform:none;zoom:var(--appS,1);border-radius:0;box-shadow:none}.is-fold-dev .duo,.is-fold-dev .duo-host{height:var(--appH)!important;border-radius:0!important}.is-fold-dev .duo-sb{visibility:hidden}',
+    // On a phone the mock status bar collapses to the real status-bar inset (0 on Android, where the system bar sits outside the viewport).
+    '.is-phone .sb-row{height:var(--sbH,0px)!important;min-height:0!important;visibility:hidden;overflow:hidden}.is-phone .th-homeind{display:none}',
+    '</style>',
+    '<script>(function(){var r=document.documentElement;function fit(){var vv=window.visualViewport,w=vv?vv.width:innerWidth,h=vv?vv.height:innerHeight;',
+    'var app=navigator.standalone===true||matchMedia("(display-mode: standalone)").matches;r.classList.toggle("is-app",app);',
+    'var pr=document.createElement("div");pr.style.cssText="position:fixed;top:0;left:0;width:0;height:100vh;visibility:hidden;padding-top:env(safe-area-inset-top,0px);box-sizing:content-box";r.appendChild(pr);',
+    'var inset=parseFloat(getComputedStyle(pr).paddingTop)||0,vh=pr.offsetHeight-inset;if(r.dataset.inset!=null)inset=+r.dataset.inset;',
+    // iOS home-screen app: the viewport covers the whole screen, but innerHeight can come up short by the status bar.
+    'if(app){h=Math.max(h,vh,innerHeight);if(navigator.standalone===true&&screen.height>screen.width&&Math.abs(w-screen.width)<2)h=Math.max(h,screen.height);}',
+    'r.removeChild(pr);',
+    // Device (settings → Prototype → Device): the phone, or the foldable (iPhone Duo inner display, 951 × 669) — always shown whole, scaled to fit
+    'var resp=true,fold=false;try{var so=JSON.parse(localStorage.getItem("bb-kids-settings")||"{}");resp=so.responsive!==false;fold=so.device==="fold"}catch(e){}',
+    'var AW=fold?951:390,AH=fold?669:844,AR=fold?40:55;r.classList.toggle("is-fold",fold);',
+    'var phone=w<=560&&!fold;',
+    'var touch=false;try{touch=matchMedia("(pointer: coarse)").matches&&!matchMedia("(any-pointer: fine)").matches}catch(e){}var fdev=fold&&touch;r.classList.toggle("is-fold-dev",fdev);',
+    'if(fdev){var s3=w/AW;r.classList.remove("is-phone","is-desk","is-zoom");r.style.setProperty("--appS",s3);r.style.setProperty("--appW",AW+"px");r.style.setProperty("--appH",(h/s3)+"px");r.style.setProperty("--appR","0px");r.style.setProperty("--appTop","0px");return;}',
+    // responsive (default): laid out at the real width, same paddings; off: the 390pt layout zoomed to the width (the earlier behaviour)
+    'if(phone){var s=resp?1:w/390;r.classList.add("is-phone");r.classList.remove("is-desk");r.classList.toggle("is-zoom",!resp);',
+    'r.style.setProperty("--appS",s);r.style.setProperty("--appW",(resp?w:390)+"px");r.style.setProperty("--appH",(h/s)+"px");r.style.setProperty("--appR","0px");r.style.setProperty("--appTop","0px");r.style.setProperty("--sbH",(inset/s)+"px");}',
+    // desktop: the settings panel sits at the left edge, so a wide device leaves room for it (panel 360 + 3 gaps of 24)
+    'else{var room=fold&&w>=1000?w-456:w-48;var s2=Math.min(1.15,(h-64)/AH,room/AW);r.classList.add("is-desk");r.classList.remove("is-phone");r.style.setProperty("--appW",AW+"px");',
+    'r.style.setProperty("--appS",s2);r.style.setProperty("--appH",AH+"px");r.style.setProperty("--appR",AR+"px");r.style.setProperty("--appTop",((h-AH*s2)/2)+"px");}}',
+    'window.__pwFit=fit;fit();addEventListener("resize",fit);addEventListener("orientationchange",function(){setTimeout(fit,250)});if(window.visualViewport)visualViewport.addEventListener("resize",fit);',
+    'document.addEventListener("gesturestart",function(e){e.preventDefault()});',
+    '})();<\/script>'
+  ].join('\n');
+
+  async function unlock(code, typed) {
+    busy = true; statusEl.textContent = TX.open;
+    var data;
+    try { data = await decrypt(code); }
+    catch (e) {
+      busy = false; pin = ''; statusEl.textContent = typed ? TX.bad : '';
+      lockEl.classList.remove('auto');
+      try { localStorage.removeItem(KEY); } catch (_) {}
+      if (typed) { dotsBox.classList.remove('bad'); void dotsBox.offsetWidth; dotsBox.classList.add('bad'); setTimeout(function () { dotsBox.classList.remove('bad'); paint(); }, 450); }
+      else paint();
+      return;
+    }
+    try { localStorage.setItem(KEY, code); } catch (_) {}
+    // Images become blob: URLs, the Bir screen is served to the runtime from memory.
+    var main = data.main, bir = data.bir, blobMap = {};
+    Object.keys(data.blobs).forEach(function (id) {
+      var b = data.blobs[id];
+      var bytes = data.bin ? new Uint8Array(data.bin, data.binAt + b.o, b.n) : b64ToBytes(b.d);
+      blobMap[id] = URL.createObjectURL(new Blob([bytes], { type: b.t }));
+    });
+    // one pass over each screen instead of one regex pass per image
+    var swap = function (m, id) { return blobMap[id] || m; };
+    main = main.replace(/\/_blob\/([0-9a-f]{32})/g, swap); bir = bir.replace(/\/_blob\/([0-9a-f]{32})/g, swap);
+    var birBlob = new Blob([bir], { type: 'text/html' }), birUrl = URL.createObjectURL(birBlob);
+    window.__resources = { './Bir.dc.html': birUrl };
+    window.__resourceBlobs = {}; window.__resourceBlobs[birUrl] = birBlob;
+    // Foldable (settings → Prototype → Device): the Duo host page shows the Home and Bir boards of the inner display
+    var fold = false; try { fold = (JSON.parse(localStorage.getItem('bb-kids-settings') || '{}').device) === 'fold'; } catch (_) {}
+    if (fold && data.duoHost) {
+      [['./Main-duo.dc.html', data.mainDuo], ['./Bir-duo.dc.html', data.birDuo]].forEach(function (x) {
+        var bb = new Blob([x[1].replace(/\/_blob\/([0-9a-f]{32})/g, swap)], { type: 'text/html' }), u = URL.createObjectURL(bb);
+        window.__resources[x[0]] = u; window.__resourceBlobs[u] = bb;
+      });
+      main = data.duoHost.replace(/\/_blob\/([0-9a-f]{32})/g, swap);
+    }
+    var layer = data.proto ? '<script>window.__pwBlobs=' + JSON.stringify(blobMap) + ';window.__pwChangelog=' + JSON.stringify(data.changelog || []).replace(/<\//g, '<\\/') + ';window.__pwBuild=' + JSON.stringify(data.build || '') + ';window.__pwI18n=' + JSON.stringify(data.i18n || {}).replace(/<\//g, '<\\/') + ';<\/script>\n<script>' + data.proto.replace(/<\//g, '<\\/') + '<\/script>\n' : '';
+    main = main.replace('<script src="./support.js"><\/script>', '<script src="./dc-runtime.js"><\/script>')
+               .replace('</head>', HEAD + '\n</head>')
+               .replace('</body>', layer + '</body>');
+    document.open(); document.write(main); document.close();
+  }
+
+  // A remembered code opens the prototype straight away: show a splash, not the keypad, while it decrypts.
+  var lockEl = document.getElementById('lock');
+  var saved = null; try { saved = localStorage.getItem(KEY); } catch (_) {}
+  if (saved) { lockEl.classList.add('auto'); statusEl.textContent = TX.open; unlock(saved, false); }
+  input.addEventListener('input', function () { pin = input.value.replace(/\D/g, '').slice(0, PIN_LEN); paint(); if (pin.length === PIN_LEN) unlock(pin, true); });
+})();
+</script>
+</body>
+</html>
